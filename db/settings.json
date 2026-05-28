@@ -1,0 +1,13 @@
+{
+  "hotelName": "The Comfort Stop",
+  "phone": "+91 6396190478",
+  "whatsapp": "+91 6396190478",
+  "address": "Mhavan Bagichi brhamanghat road",
+  "email": "manishkumar1q5w@gmail.com",
+  "deluxePrice": 1499,
+  "familyPrice": 2299,
+  "premiumPrice": 3199,
+  "deluxeRooms": 10,
+  "familyRooms": 6,
+  "premiumRooms": 4
+}

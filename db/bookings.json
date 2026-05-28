@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "manish",
+    "phone": "9759193445",
+    "roomType": "Premium Room",
+    "checkIn": "2026-05-28",
+    "checkOut": "2026-05-29",
+    "guests": "1",
+    "specialRequest": "please give us room on 2nd flour",
+    "status": "confirmed",
+    "createdAt": "28/5/2026, 3:36:29 pm"
+  },
+  {
+    "id": 3,
+    "name": "seema",
+    "phone": "9759193445",
+    "roomType": "Family Room",
+    "checkIn": "2026-05-28",
+    "checkOut": "2026-05-29",
+    "guests": "2",
+    "specialRequest": "no",
+    "status": "cancelled",
+    "createdAt": "28/5/2026, 3:43:17 pm"
+  },
+  {
+    "id": 4,
+    "name": "akash singh",
+    "phone": "+91 6396887695",
+    "roomType": "Family Room",
+    "checkIn": "2026-05-29",
+    "checkOut": "2026-05-30",
+    "guests": "2",
+    "specialRequest": "",
+    "status": "confirmed",
+    "createdAt": "28/5/2026, 7:56:46 pm"
+  }
+]

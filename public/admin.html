@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — The Comfort Stop</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8D08A;
+  --bg:#0F0D0B;--bg2:#1A1612;--bg3:#252018;
+  --card:#1E1B16;--border:rgba(255,255,255,0.07);
+  --text:#E8E0D0;--muted:#7A6B5E;
+  --green:#4CAF50;--red:#E53935;--blue:#2196F3;--orange:#FF9800;
+}
+html{font-size:15px}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a1208 0%,#0a0806 100%)}
+.login-box{background:var(--card);border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:44px 40px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.login-logo{font-family:Georgia,serif;font-size:1.5rem;color:var(--text);text-align:center;margin-bottom:4px}
+.login-logo span{color:var(--gold);font-style:italic}
+.login-sub{font-size:12px;color:var(--muted);text-align:center;letter-spacing:1px;text-transform:uppercase;margin-bottom:32px}
+.login-box label{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:6px}
+.login-box input{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;margin-bottom:16px;transition:border 0.2s}
+.login-box input:focus{border-color:var(--gold)}
+.btn-login{width:100%;background:var(--gold);color:#1a1208;border:none;padding:13px;border-radius:4px;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:6px;transition:background 0.2s}
+.btn-login:hover{background:var(--gold-light)}
+.login-err{color:#E53935;font-size:12px;text-align:center;margin-top:10px;display:none}
+
+/* LAYOUT */
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-family:Georgia,serif;font-size:1.1rem;color:var(--text);font-weight:400}
+.sidebar-logo h1 span{color:var(--gold);font-style:italic}
+.sidebar-logo p{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:12px 20px;color:var(--muted);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:500;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.nav-item.active{color:var(--gold);background:rgba(201,168,76,0.07);border-left-color:var(--gold)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-bottom{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+.admin-name{font-size:12px;color:var(--text);margin-bottom:10px}
+.admin-name span{color:var(--muted);font-size:11px;display:block}
+.btn-logout{width:100%;background:rgba(229,57,53,0.1);border:1px solid rgba(229,57,53,0.3);color:#E53935;padding:8px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+.btn-logout:hover{background:rgba(229,57,53,0.2)}
+
+.main{margin-left:220px;padding:28px;min-height:100vh}
+.page-title{font-size:1.4rem;font-weight:400;color:var(--text);margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+
+/* STATS CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:20px}
+.stat-val{font-family:Georgia,serif;font-size:2rem;font-weight:300;margin-bottom:4px}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.stat-card.gold .stat-val{color:var(--gold)}
+.stat-card.green .stat-val{color:var(--green)}
+.stat-card.blue .stat-val{color:var(--blue)}
+.stat-card.orange .stat-val{color:var(--orange)}
+
+/* TABLES */
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:22px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.card-header h3{font-size:14px;font-weight:500;color:var(--text)}
+.search-box{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:7px 12px;color:var(--text);font-size:13px;outline:none;width:200px}
+.search-box:focus{border-color:var(--gold)}
+.filter-select{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:7px 10px;color:var(--text);font-size:12px;outline:none}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.badge.pending{background:rgba(255,152,0,0.15);color:#FF9800}
+.badge.confirmed{background:rgba(76,175,80,0.15);color:#4CAF50}
+.badge.cancelled{background:rgba(229,57,53,0.12);color:#E53935}
+.action-btns{display:flex;gap:6px}
+.btn-sm{padding:5px 11px;border-radius:3px;font-size:11px;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px}
+.btn-confirm{background:rgba(76,175,80,0.15);color:#4CAF50;border:1px solid rgba(76,175,80,0.3)}
+.btn-confirm:hover{background:rgba(76,175,80,0.25)}
+.btn-cancel{background:rgba(255,152,0,0.12);color:#FF9800;border:1px solid rgba(255,152,0,0.3)}
+.btn-cancel:hover{background:rgba(255,152,0,0.22)}
+.btn-delete{background:rgba(229,57,53,0.1);color:#E53935;border:1px solid rgba(229,57,53,0.25)}
+.btn-delete:hover{background:rgba(229,57,53,0.2)}
+.btn-wa{background:rgba(37,211,102,0.12);color:#25D366;border:1px solid rgba(37,211,102,0.3)}
+.btn-wa:hover{background:rgba(37,211,102,0.22)}
+.empty-state{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+
+/* SETTINGS FORM */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.settings-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.form-group input,.form-group select{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:10px 13px;color:var(--text);font-size:13px;outline:none;transition:border 0.2s}
+.form-group input:focus{border-color:var(--gold)}
+.section-divider{grid-column:1/-1;border-top:1px solid var(--border);padding-top:16px;margin-top:8px}
+.section-divider h4{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:0}
+.btn-save{background:var(--gold);color:#1a1208;border:none;padding:11px 28px;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:6px;transition:background 0.2s}
+.btn-save:hover{background:var(--gold-light)}
+.save-msg{font-size:12px;color:var(--green);margin-left:12px;display:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 18px;font-size:13px;color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,0.4);z-index:9999;transform:translateY(20px);opacity:0;transition:all 0.3s;max-width:300px}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);transition:transform 0.3s}
+  .sidebar.open{transform:none}
+  .main{margin-left:0;padding:16px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  table{font-size:12px}
+  td,th{padding:10px 10px}
+  .hamburger-btn{display:flex!important}
+}
+.hamburger-btn{display:none;position:fixed;top:14px;left:14px;z-index:200;background:var(--card);border:1px solid var(--border);border-radius:4px;padding:8px;cursor:pointer;flex-direction:column;gap:4px}
+.hamburger-btn span{width:18px;height:1.5px;background:var(--text);display:block}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">The <span>Comfort Stop</span></div>
+    <div class="login-sub">Admin Panel</div>
+    <label>Username</label>
+    <input type="text" id="login-user" placeholder="admin" autocomplete="username">
+    <label>Password</label>
+    <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn-login" onclick="doLogin()">Login</button>
+    <div class="login-err" id="login-err">Invalid username or password</div>
+  </div>
+</div>
+
+<!-- HAMBURGER (mobile) -->
+<div class="hamburger-btn" id="ham-btn" onclick="toggleSidebar()">
+  <span></span><span></span><span></span>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1>The <span>Comfort Stop</span></h1>
+      <p>Management Panel</p>
+    </div>
+    <div style="padding:12px 0;flex:1;overflow-y:auto">
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('bookings')" id="nav-bookings">
+        <span class="nav-icon">🛏</span> Room Bookings
+        <span id="badge-bookings" style="margin-left:auto;background:var(--orange);color:#fff;font-size:9px;padding:2px 7px;border-radius:10px;display:none"></span>
+      </div>
+      <div class="nav-item" onclick="showPage('dining')" id="nav-dining">
+        <span class="nav-icon">🍽</span> Dining Reservations
+        <span id="badge-dining" style="margin-left:auto;background:var(--blue);color:#fff;font-size:9px;padding:2px 7px;border-radius:10px;display:none"></span>
+      </div>
+      <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span> Settings
+      </div>
+      <div class="nav-item" onclick="showPage('password')" id="nav-password">
+        <span class="nav-icon">🔒</span> Change Password
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="admin-name" id="admin-name-display">
+        Admin
+        <span>Logged in</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub" id="dash-date">Loading...</div>
+      <div class="stats-grid">
+        <div class="stat-card gold"><div class="stat-val" id="s-total-b">—</div><div class="stat-label">Total Bookings</div></div>
+        <div class="stat-card green"><div class="stat-val" id="s-confirmed">—</div><div class="stat-label">Confirmed</div></div>
+        <div class="stat-card orange"><div class="stat-val" id="s-pending">—</div><div class="stat-label">Pending Review</div></div>
+        <div class="stat-card blue"><div class="stat-val" id="s-revenue">—</div><div class="stat-label">Est. Revenue (₹)</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card gold"><div class="stat-val" id="s-total-d">—</div><div class="stat-label">Total Reservations</div></div>
+        <div class="stat-card orange"><div class="stat-val" id="s-pending-d">—</div><div class="stat-label">Dining Pending</div></div>
+        <div class="stat-card green"><div class="stat-val" id="s-today-b">—</div><div class="stat-label">Check-ins Today</div></div>
+        <div class="stat-card blue"><div class="stat-val" id="s-today-d">—</div><div class="stat-label">Dining Today</div></div>
+      </div>
+      <!-- Recent bookings preview -->
+      <div class="card">
+        <div class="card-header"><h3>Recent Room Bookings</h3><button class="btn-sm btn-confirm" onclick="showPage('bookings')">View All →</button></div>
+        <table><thead><tr><th>#</th><th>Name</th><th>Room</th><th>Check-in</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="dash-bookings-body"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Dining Reservations</h3><button class="btn-sm btn-confirm" onclick="showPage('dining')">View All →</button></div>
+        <table><thead><tr><th>#</th><th>Name</th><th>Guests</th><th>Date & Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="dash-dining-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div id="page-bookings" class="page" style="display:none">
+      <div class="page-title">Room Bookings</div>
+      <div class="page-sub">Manage all room booking requests</div>
+      <div class="card">
+        <div class="card-header">
+          <h3>All Bookings</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="search-box" id="b-search" placeholder="Search name / phone…" oninput="renderBookings()">
+            <select class="filter-select" id="b-filter" onchange="renderBookings()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Room Type</th><th>Check-in</th><th>Check-out</th><th>Guests</th><th>Note</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="bookings-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DINING -->
+    <div id="page-dining" class="page" style="display:none">
+      <div class="page-title">Dining Reservations</div>
+      <div class="page-sub">Manage restaurant table reservations</div>
+      <div class="card">
+        <div class="card-header">
+          <h3>All Reservations</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="search-box" id="d-search" placeholder="Search name / phone…" oninput="renderDining()">
+            <select class="filter-select" id="d-filter" onchange="renderDining()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Guests</th><th>Date</th><th>Time</th><th>Seating</th><th>Note</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="dining-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="page" style="display:none">
+      <div class="page-title">Hotel Settings</div>
+      <div class="page-sub">Update hotel info, room prices, and availability</div>
+      <div class="card">
+        <div class="card-header"><h3>Hotel Information & Pricing</h3></div>
+        <div style="padding:24px">
+          <div class="settings-grid" id="settings-form">
+            <div class="section-divider"><h4>Hotel Information</h4></div>
+            <div class="form-group"><label>Hotel Name</label><input id="s-hotelName"></div>
+            <div class="form-group"><label>Phone Number</label><input id="s-phone"></div>
+            <div class="form-group"><label>WhatsApp Number (country code + number)</label><input id="s-whatsapp" placeholder="919999999999"></div>
+            <div class="form-group"><label>Email</label><input id="s-email" type="email"></div>
+            <div class="form-group" style="grid-column:1/-1"><label>Address</label><input id="s-address"></div>
+
+            <div class="section-divider"><h4>Room Pricing (₹ per night)</h4></div>
+            <div class="form-group"><label>Deluxe Room Price</label><input id="s-deluxePrice" type="number"></div>
+            <div class="form-group"><label>Family Room Price</label><input id="s-familyPrice" type="number"></div>
+            <div class="form-group"><label>Premium Room Price</label><input id="s-premiumPrice" type="number"></div>
+
+            <div class="section-divider"><h4>Room Inventory</h4></div>
+            <div class="form-group"><label>Total Deluxe Rooms</label><input id="s-deluxeRooms" type="number"></div>
+            <div class="form-group"><label>Total Family Rooms</label><input id="s-familyRooms" type="number"></div>
+            <div class="form-group"><label>Total Premium Rooms</label><input id="s-premiumRooms" type="number"></div>
+          </div>
+          <div style="margin-top:20px;display:flex;align-items:center">
+            <button class="btn-save" onclick="saveSettings()">Save Settings</button>
+            <span class="save-msg" id="save-msg">✓ Saved successfully</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHANGE PASSWORD -->
+    <div id="page-password" class="page" style="display:none">
+      <div class="page-title">Change Password</div>
+      <div class="page-sub">Update your admin login password</div>
+      <div class="card" style="max-width:420px">
+        <div style="padding:28px;display:flex;flex-direction:column;gap:16px">
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="pw-current" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="pw-new" placeholder="Min. 6 characters">
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="pw-confirm" placeholder="••••••••">
+          </div>
+          <button class="btn-save" onclick="changePassword()">Update Password</button>
+          <div id="pw-msg" style="font-size:12px;display:none"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .main -->
+</div><!-- end #app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE = '';
+let bookingsData = [];
+let diningData   = [];
+let settingsData = {};
+let waNumber     = '919999999999';
+
+// ── AUTH ─────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  const err      = document.getElementById('login-err');
+  err.style.display = 'none';
+  try {
+    const r = await fetch('/api/admin/login', {
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username, password})
+    });
+    const d = await r.json();
+    if (!r.ok) { err.style.display='block'; return; }
+    document.getElementById('admin-name-display').innerHTML =
+      `${d.name}<span>Logged in</span>`;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadAll();
+  } catch { err.style.display='block'; }
+}
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function doLogout() {
+  await fetch('/api/admin/logout', {method:'POST', credentials:'include'});
+  location.reload();
+}
+
+async function checkSession() {
+  try {
+    const r = await fetch('/api/admin/me', {credentials:'include'});
+    if (r.ok) {
+      const d = await r.json();
+      document.getElementById('admin-name-display').innerHTML =
+        `${d.name}<span>Logged in</span>`;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      loadAll();
+    }
+  } catch {}
+}
+checkSession();
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).style.display = 'block';
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'bookings')  renderBookings();
+  if (name === 'dining')    renderDining();
+  if (name === 'settings')  renderSettings();
+  if (name === 'dashboard') loadDashboard();
+  // close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── LOAD ALL ──────────────────────────────────────────────────────────────────
+async function loadAll() {
+  await Promise.all([loadBookings(), loadDining(), loadSettings()]);
+  loadDashboard();
+}
+
+async function loadBookings() {
+  const r = await fetch('/api/admin/bookings', {credentials:'include'});
+  bookingsData = await r.json();
+  // badge count
+  const pending = bookingsData.filter(b => b.status === 'pending').length;
+  const badge   = document.getElementById('badge-bookings');
+  if (pending > 0) { badge.textContent = pending; badge.style.display = 'inline'; }
+  else badge.style.display = 'none';
+}
+
+async function loadDining() {
+  const r = await fetch('/api/admin/reservations', {credentials:'include'});
+  diningData = await r.json();
+  const pending = diningData.filter(d => d.status === 'pending').length;
+  const badge   = document.getElementById('badge-dining');
+  if (pending > 0) { badge.textContent = pending; badge.style.display = 'inline'; }
+  else badge.style.display = 'none';
+}
+
+async function loadSettings() {
+  const r = await fetch('/api/admin/settings', {credentials:'include'});
+  settingsData = await r.json();
+  waNumber = settingsData.whatsapp || '919999999999';
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  document.getElementById('dash-date').textContent =
+    new Date().toLocaleDateString('en-IN', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  try {
+    const r = await fetch('/api/admin/stats', {credentials:'include'});
+    const s = await r.json();
+    document.getElementById('s-total-b').textContent   = s.totalBookings;
+    document.getElementById('s-confirmed').textContent = s.confirmedBookings;
+    document.getElementById('s-pending').textContent   = s.pendingBookings;
+    document.getElementById('s-revenue').textContent   = '₹' + s.estimatedRevenue.toLocaleString('en-IN');
+    document.getElementById('s-total-d').textContent   = s.totalReservations;
+    document.getElementById('s-pending-d').textContent = s.pendingDining;
+    document.getElementById('s-today-b').textContent   = s.todayBookings;
+    document.getElementById('s-today-d').textContent   = s.todayDining;
+  } catch {}
+
+  // recent bookings (5)
+  const bb = bookingsData.slice(0, 5);
+  document.getElementById('dash-bookings-body').innerHTML =
+    bb.length ? bb.map(b => bookingRow(b, true)).join('') :
+    `<tr><td colspan="6" class="empty-state">No bookings yet</td></tr>`;
+
+  // recent dining (5)
+  const dd = diningData.slice(0, 5);
+  document.getElementById('dash-dining-body').innerHTML =
+    dd.length ? dd.map(d => diningRow(d, true)).join('') :
+    `<tr><td colspan="6" class="empty-state">No reservations yet</td></tr>`;
+}
+
+// ── BOOKINGS TABLE ────────────────────────────────────────────────────────────
+function renderBookings() {
+  const search  = (document.getElementById('b-search')?.value || '').toLowerCase();
+  const filter  = document.getElementById('b-filter')?.value || '';
+  let data = bookingsData.filter(b => {
+    const matchText = !search ||
+      b.name.toLowerCase().includes(search) ||
+      b.phone.includes(search);
+    const matchStatus = !filter || b.status === filter;
+    return matchText && matchStatus;
+  });
+  const body = document.getElementById('bookings-body');
+  body.innerHTML = data.length
+    ? data.map(b => bookingRow(b, false)).join('')
+    : `<tr><td colspan="10" class="empty-state">No bookings found</td></tr>`;
+}
+
+function bookingRow(b, mini) {
+  const waMsg = encodeURIComponent(
+    `Hello ${b.name}! Your room booking #${b.id} at The Comfort Stop has been CONFIRMED! ✅\n` +
+    `Room: ${b.roomType}\nCheck-in: ${b.checkIn}\nCheck-out: ${b.checkOut}\n\nSee you soon! 🏨`
+  );
+  if (mini) {
+    return `<tr>
+      <td><span style="color:var(--muted)">#${b.id}</span></td>
+      <td>${b.name}</td>
+      <td>${b.roomType}</td>
+      <td>${b.checkIn}</td>
+      <td><span class="badge ${b.status}">${b.status}</span></td>
+      <td><div class="action-btns">
+        ${b.status==='pending' ? `<button class="btn-sm btn-confirm" onclick="updateBooking(${b.id},'confirmed')">Confirm</button>` : ''}
+        <a href="https://wa.me/${b.phone.replace(/\D/g,'')}?text=${waMsg}" target="_blank"><button class="btn-sm btn-wa">WA</button></a>
+      </div></td>
+    </tr>`;
+  }
+  return `<tr>
+    <td><span style="color:var(--muted)">#${b.id}</span></td>
+    <td>${b.name}</td>
+    <td>${b.phone}</td>
+    <td>${b.roomType}</td>
+    <td>${b.checkIn}</td>
+    <td>${b.checkOut}</td>
+    <td>${b.guests}</td>
+    <td style="max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)">${b.specialRequest||'—'}</td>
+    <td><span class="badge ${b.status}">${b.status}</span></td>
+    <td><div class="action-btns">
+      ${b.status==='pending' ? `<button class="btn-sm btn-confirm" onclick="updateBooking(${b.id},'confirmed')">✓</button>` : ''}
+      ${b.status!=='cancelled' ? `<button class="btn-sm btn-cancel" onclick="updateBooking(${b.id},'cancelled')">✗</button>` : ''}
+      <a href="https://wa.me/${b.phone.replace(/\D/g,'')}?text=${waMsg}" target="_blank"><button class="btn-sm btn-wa">WA</button></a>
+      <button class="btn-sm btn-delete" onclick="deleteBooking(${b.id})">🗑</button>
+    </div></td>
+  </tr>`;
+}
+
+async function updateBooking(id, status) {
+  await fetch(`/api/admin/bookings/${id}`, {
+    method:'PATCH', credentials:'include',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({status})
+  });
+  await loadBookings();
+  renderBookings();
+  loadDashboard();
+  toast(`Booking #${id} marked as ${status}`, 'success');
+}
+
+async function deleteBooking(id) {
+  if (!confirm(`Delete booking #${id}? This cannot be undone.`)) return;
+  await fetch(`/api/admin/bookings/${id}`, {method:'DELETE', credentials:'include'});
+  await loadBookings();
+  renderBookings();
+  loadDashboard();
+  toast(`Booking #${id} deleted`, 'error');
+}
+
+// ── DINING TABLE ──────────────────────────────────────────────────────────────
+function renderDining() {
+  const search = (document.getElementById('d-search')?.value || '').toLowerCase();
+  const filter = document.getElementById('d-filter')?.value || '';
+  let data = diningData.filter(d => {
+    const matchText = !search ||
+      d.name.toLowerCase().includes(search) ||
+      d.phone.includes(search);
+    return matchText && (!filter || d.status === filter);
+  });
+  const body = document.getElementById('dining-body');
+  body.innerHTML = data.length
+    ? data.map(d => diningRow(d, false)).join('')
+    : `<tr><td colspan="10" class="empty-state">No reservations found</td></tr>`;
+}
+
+function diningRow(d, mini) {
+  const waMsg = encodeURIComponent(
+    `Hello ${d.name}! Your dining reservation #${d.id} at The Comfort Stop Restaurant is CONFIRMED! 🍽️\n` +
+    `Date: ${d.date} at ${d.time}\nGuests: ${d.guests} | Seating: ${d.seating}\n\nSee you soon!`
+  );
+  if (mini) {
+    return `<tr>
+      <td><span style="color:var(--muted)">#${d.id}</span></td>
+      <td>${d.name}</td>
+      <td>${d.guests}</td>
+      <td>${d.date} ${d.time}</td>
+      <td><span class="badge ${d.status}">${d.status}</span></td>
+      <td><div class="action-btns">
+        ${d.status==='pending' ? `<button class="btn-sm btn-confirm" onclick="updateDining(${d.id},'confirmed')">Confirm</button>` : ''}
+        <a href="https://wa.me/${d.phone.replace(/\D/g,'')}?text=${waMsg}" target="_blank"><button class="btn-sm btn-wa">WA</button></a>
+      </div></td>
+    </tr>`;
+  }
+  return `<tr>
+    <td><span style="color:var(--muted)">#${d.id}</span></td>
+    <td>${d.name}</td>
+    <td>${d.phone}</td>
+    <td>${d.guests}</td>
+    <td>${d.date}</td>
+    <td>${d.time}</td>
+    <td>${d.seating}</td>
+    <td style="max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)">${d.specialRequest||'—'}</td>
+    <td><span class="badge ${d.status}">${d.status}</span></td>
+    <td><div class="action-btns">
+      ${d.status==='pending' ? `<button class="btn-sm btn-confirm" onclick="updateDining(${d.id},'confirmed')">✓</button>` : ''}
+      ${d.status!=='cancelled' ? `<button class="btn-sm btn-cancel" onclick="updateDining(${d.id},'cancelled')">✗</button>` : ''}
+      <a href="https://wa.me/${d.phone.replace(/\D/g,'')}?text=${waMsg}" target="_blank"><button class="btn-sm btn-wa">WA</button></a>
+      <button class="btn-sm btn-delete" onclick="deleteDining(${d.id})">🗑</button>
+    </div></td>
+  </tr>`;
+}
+
+async function updateDining(id, status) {
+  await fetch(`/api/admin/reservations/${id}`, {
+    method:'PATCH', credentials:'include',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({status})
+  });
+  await loadDining();
+  renderDining();
+  loadDashboard();
+  toast(`Reservation #${id} marked as ${status}`, 'success');
+}
+
+async function deleteDining(id) {
+  if (!confirm(`Delete reservation #${id}?`)) return;
+  await fetch(`/api/admin/reservations/${id}`, {method:'DELETE', credentials:'include'});
+  await loadDining();
+  renderDining();
+  loadDashboard();
+  toast(`Reservation #${id} deleted`, 'error');
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+function renderSettings() {
+  const s = settingsData;
+  ['hotelName','phone','whatsapp','address','email',
+   'deluxePrice','familyPrice','premiumPrice',
+   'deluxeRooms','familyRooms','premiumRooms'].forEach(k => {
+    const el = document.getElementById('s-'+k);
+    if (el) el.value = s[k] || '';
+  });
+}
+
+async function saveSettings() {
+  const keys = ['hotelName','phone','whatsapp','address','email',
+    'deluxePrice','familyPrice','premiumPrice',
+    'deluxeRooms','familyRooms','premiumRooms'];
+  const body = {};
+  keys.forEach(k => {
+    const el = document.getElementById('s-'+k);
+    if (!el) return;
+    body[k] = ['deluxePrice','familyPrice','premiumPrice',
+      'deluxeRooms','familyRooms','premiumRooms'].includes(k)
+      ? parseInt(el.value) : el.value;
+  });
+  const r = await fetch('/api/admin/settings', {
+    method:'PUT', credentials:'include',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  settingsData = await r.json();
+  waNumber = settingsData.whatsapp;
+  const msg = document.getElementById('save-msg');
+  msg.style.display = 'inline';
+  toast('Settings saved!', 'success');
+  setTimeout(() => { msg.style.display = 'none'; }, 3000);
+}
+
+// ── PASSWORD ──────────────────────────────────────────────────────────────────
+async function changePassword() {
+  const current = document.getElementById('pw-current').value;
+  const newPw   = document.getElementById('pw-new').value;
+  const confirm = document.getElementById('pw-confirm').value;
+  const msg     = document.getElementById('pw-msg');
+  msg.style.display = 'none';
+  if (newPw !== confirm) {
+    msg.textContent = '✗ New passwords do not match';
+    msg.style.color = 'var(--red)';
+    msg.style.display = 'block';
+    return;
+  }
+  const r = await fetch('/api/admin/change-password', {
+    method:'POST', credentials:'include',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({currentPassword:current, newPassword:newPw})
+  });
+  const d = await r.json();
+  if (r.ok) {
+    msg.textContent = '✓ Password updated successfully!';
+    msg.style.color = 'var(--green)';
+    msg.style.display = 'block';
+    document.getElementById('pw-current').value = '';
+    document.getElementById('pw-new').value = '';
+    document.getElementById('pw-confirm').value = '';
+    toast('Password changed!', 'success');
+  } else {
+    msg.textContent = '✗ ' + d.error;
+    msg.style.color = 'var(--red)';
+    msg.style.display = 'block';
+  }
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+</script>
+</body>
+</html>
